@@ -1,0 +1,80 @@
+
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-center w-100">
+    {% csrf_token %}
+    <form method="get" action="{% url 'search_events' %}" class="d-flex flex-sm-row flex-column gap-3">
+      <input class="form-control" type="text" name="search" placeholder="Search events...">
+      <button class="btn btn-primary" type="submit">Search</button>
+    </form>
+
+  </div>
+  <h2 class="text-center my-4">ALL EVENTS</h2>
+  <hr>
+
+  <div class="row g-4">
+    {% for event in events %}
+    <div class="col-md-4">
+      <div class="card shadow-sm event-card">
+        <div class="card-body">
+          
+
+          <h2 class="card-title text-bold">{{ event.title }}</h2>
+          <p class="card-text"><strong>Organizer:</strong> {{ event.organizer.first_name }}  {{ event.organizer.last_name }}</p>
+          <p class="card-text"><strong>Start Date:</strong> {{ event.starts_at|date:'d-m-Y H:i' }}</p>
+          <div class="d-flex flex-xl-row flex-column  justify-content-between gap-2">
+            <a href="{% url 'event_detail' event.id %}" class="btn btn-primary w-100">View Event</a>
+            {% if request.user.is_authenticated  and request.user.profile.role == 'Attendee' %}
+            {% if event.id in bookmarkedByUser %}
+            <a href="#" class="btn btn-outline-primary w-100 bookmarkToggleBtn"  data-event-id="{{ event.id }}"><i class="bi bi-star-fill"></i> </a>
+            {% else %}
+            <a href="#" class="btn btn-outline-primary w-100 bookmarkToggleBtn"  data-event-id="{{ event.id }}"><i class="bi bi-star"></i> </a>
+            {% endif %}
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}    
+  </div>
+
+  <!-- Pagination -->
+  {% if is_paginated %}
+  <nav aria-label="Page navigation" class="mt-4">
+    <ul class="pagination justify-content-center">
+      {% if page_obj.has_previous %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Prev</a>
+        </li>
+      {% endif %}
+      {% if page_obj.has_previous %}
+        <li class="page-item">
+          <a class="page-link" href="?page=1">1</a>
+        </li>
+      {% endif %}
+
+
+        {% if page_obj.number%}
+          <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+        {% endif %}
+
+      {% if page_obj.has_next %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ page_obj.paginator.num_pages}}">{{ page_obj.paginator.num_pages }}</a>
+        </li>
+      {% endif %}
+      {% if page_obj.has_next %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+        </li>
+      {% endif %}
+    </ul>
+  </nav>
+  {% endif %} 
+
+
+  
+</div>
+{% endblock %}
+

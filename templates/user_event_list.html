@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+
+
+{% block content %}
+<div>
+    <div class="container py-4">
+      <a class="btn btn-secondary btn-sm" href="{% url 'events' %}">Back to Your Events</a>
+  <h2 class="mb-4 text-center">All Events</h2>
+
+  {% for message in messages %}
+  <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+  {% endfor %}
+  
+
+  <div class="d-flex justify-content-end w-full"> <button type="button" class="btn btn-primary " data-bs-toggle="modal" data-bs-target="#addEventModal">Add Event</button></div>
+
+  <!-- Event Table -->
+  <table class="table table-hover align-middle text-center mt-4">
+    <thead class="table-dark">
+      <tr>
+        <th>Title</th>
+        <th>Start Date</th>
+        <th>Created</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for event in events %}
+      <tr>
+        <td>{{ event.title }}</td>
+        <td>{{ event.starts_at |date:'d-m-Y H:i'}}</td>
+        <td>{{ event.created_at|date:'d-m-Y H:i' }}</td>
+        <td>
+          <a class="btn btn-info btn-sm view-btn" href="{% url 'user_event_detail' event.id %}">View</a>
+          <button class="btn btn-warning btn-sm editEventBtn" id="" data-bs-toggle="modal" data-bs-target="#editEventModal"
+                  data-id="{{ event.id }}"
+                  data-title="{{ event.title }}"
+                  data-description="{{ event.description }}"
+                  data-starts="{{ event.starts_at|date:'Y-m-d\\TH:i' }}">
+            Update
+          </button>
+          <button class="btn btn-danger btn-sm deleteEventBtn" data-id="{{ event.id }}" data-bs-toggle="modal" data-bs-target="#deleteEventModal">Delete</button>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+
+<!-- Add Event Modal -->
+<div class="modal fade" id="addEventModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg ">  
+    <div class="modal-content p-4">  
+      <form method="POST" action="{% url 'user_event_create' %}">
+        {% csrf_token %}
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title">Add New Event</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Event Title</label>
+            <input type="text" name="title" class="form-control" placeholder="Enter event title" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea name="description" class="form-control" placeholder="Enter event description" rows="3" required></textarea>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Start Date & Time</label>
+            <input type="datetime-local" name="starts_at" class="form-control" required>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary">Add Event</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+
+<!-- Update Modal -->
+<div class="modal fade" id="editEventModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form id="editEventForm" method="POST">
+        {% csrf_token %}
+        <div class="modal-header bg-warning">
+          <h5 class="modal-title">Edit Event</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          
+          <div class="mb-3">
+            <label>Title</label>
+            <input type="text" id="editEventTitle" name="title" class="form-control">
+          </div>
+          <div class="mb-3">
+            <label>Description</label>
+            <textarea id="editEventDescription" name="description" class="form-control"></textarea>
+          </div>
+          <div class="mb-3">
+            <label>Start Date</label>
+            <input type="datetime-local" id="editEventStartDate" name="starts_at" class="form-control">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-success">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal fade" id="deleteEventModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form id="deleteEventForm" method="POST">
+        {% csrf_token %}
+        <div class="modal-header bg-danger text-white">
+          <h5 class="modal-title">Delete Confirmation</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <p>Are you sure you want to delete this event?</p>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-danger">Yes, Delete</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+</div>
+
+{% endblock %}
+
